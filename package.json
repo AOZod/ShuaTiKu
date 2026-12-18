@@ -1,0 +1,49 @@
+{
+  "name": "shuatiku",
+  "productName": "刷题库",
+  "version": "2.1.1",
+  "description": "通用离线答题软件（外部题库）",
+  "main": "main.js",
+  "author": "local",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "node scripts/patch-electron.js && electron-builder --win portable --x64",
+    "patch": "node scripts/patch-electron.js"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "local.shuatiku",
+    "productName": "刷题库",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "renderer/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "刷题库.exe"
+    },
+    "compression": "maximum",
+    "electronDist": "node_modules/electron/dist"
+  }
+}

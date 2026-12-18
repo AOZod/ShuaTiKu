@@ -1,0 +1,61 @@
+plugins {
+    id "com.android.application"
+}
+
+// 签名信息放在本机 local.properties（不入库），避免把密钥口令写进仓库
+def localProps = new Properties()
+def localPropsFile = rootProject.file("local.properties")
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+
+android {
+    namespace "local.shuatiku"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "local.shuatiku"
+        minSdk 26
+        targetSdk 34
+        versionCode 3
+        versionName "2.1.1"
+    }
+
+    signingConfigs {
+        rel {
+            storeFile rootProject.file(localProps.getProperty("shuatiku.storeFile", "keystore/shuatiku.jks"))
+            storePassword localProps.getProperty("shuatiku.storePassword", "")
+            keyAlias localProps.getProperty("shuatiku.keyAlias", "shuatiku")
+            keyPassword localProps.getProperty("shuatiku.keyPassword", "")
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.rel
+        }
+        debug {
+            signingConfig signingConfigs.rel
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // 前端资源统一放在 assets/www（由 mobile/build.js 从 www/ 复制）
+    sourceSets {
+        main {
+            assets.srcDirs = ["src/main/assets"]
+        }
+    }
+
+    packagingOptions {
+        resources {
+            excludes += ["META-INF/*"]
+        }
+    }
+}

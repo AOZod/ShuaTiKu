@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f9">
+<title>刷题库</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span class="logo">题</span><span>刷题库</span></div>
+  <div class="top-actions" id="topActions">
+    <button class="btn ghost sm" id="btnImport">导入</button>
+    <button class="btn ghost sm" id="btnSettings">设置</button>
+  </div>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<!-- ============ 首页 ============ -->
+<section id="view-home">
+  <div id="emptyState" style="display:none">
+    <div class="card pad empty">
+      <div class="empty-ico">📥</div>
+      <h3>还没有题库</h3>
+      <p class="muted small">从微信、QQ、文件管理里选 <b>.docx</b> / <b>.txt</b> / <b>.md</b> / <b>.json</b> 文件导入，一个文件就是一个题库。</p>
+      <button class="btn primary block" id="btnEmptyImport">导入题库文件</button>
+      <button class="btn ghost block" id="btnEmptyFormat" style="margin-top:10px">查看题库格式</button>
+    </div>
+  </div>
+
+  <div id="practiceSection">
+    <h2 class="sec">选择题库</h2>
+    <div class="bankstrip" id="bankStrip"></div>
+
+    <h2 class="sec">错题与收藏</h2>
+    <div class="rvrow">
+      <button class="rvcard" id="rvGoWrong" type="button">
+        <span class="rvico bad">✕</span>
+        <span class="rvtxt"><b>错题本</b><em id="rvHomeWrong">0 题</em></span>
+      </button>
+      <button class="rvcard" id="rvGoStar" type="button">
+        <span class="rvico star-ico">★</span>
+        <span class="rvtxt"><b>收藏夹</b><em id="rvHomeStar">0 题</em></span>
+      </button>
+    </div>
+
+    <h2 class="sec">练习方式</h2>
+    <div class="row" id="modeRow">
+      <button class="chip on" data-mode="order">顺序练习</button>
+      <button class="chip" data-mode="random">随机测试</button>
+      <button class="chip" data-mode="wrong">错题重做</button>
+      <button class="chip" data-mode="star">收藏重做</button>
+    </div>
+
+    <h2 class="sec">题型范围</h2>
+    <div class="row" id="secRow"></div>
+
+    <h2 class="sec">题量</h2>
+    <div class="row" style="align-items:center">
+      <button class="chip on" id="cntAll" type="button">全部</button>
+      <div class="numstep off" id="numStep">
+        <button type="button" id="cntMinus">−</button>
+        <input id="cntInput" type="text" inputmode="numeric" value="10" aria-label="题量">
+        <button type="button" id="cntPlus">+</button>
+      </div>
+      <span class="cntunit">题</span>
+    </div>
+
+    <div class="startwrap">
+      <div id="startHint" class="hintline"></div>
+      <button class="btn primary block" id="btnStart">开始练习</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 答题 ============ -->
+<section id="view-quiz" style="display:none">
+  <div class="quizbar">
+    <span id="qIndex">1 / 1</span>
+    <span class="dot">·</span>
+    <span id="qTimer">00:00</span>
+    <div class="spacer"></div>
+    <span class="cnt-ok">对 <b id="qRight">0</b></span>
+    <span class="cnt-bad">错 <b id="qWrong">0</b></span>
+    <button class="ico-btn" id="btnQuit">✕</button>
+  </div>
+  <div class="pbar"><i id="qProg"></i></div>
+
+  <div class="card pad qcard">
+    <div class="qhead">
+      <span class="qtype" id="qType">单选题</span>
+      <button class="star" id="btnStar" title="收藏本题">☆</button>
+    </div>
+    <div class="stem" id="qStem"></div>
+    <div class="opts" id="qOpts"></div>
+    <textarea class="answer" id="qInput" style="display:none" placeholder="在这里写你的答案（可留空直接看参考答案）"></textarea>
+    <div id="qRefWrap" style="display:none"><div class="ref" id="qRef"></div></div>
+    <div class="selfgrade" id="qSelf" style="display:none">
+      <button class="btn ghost sg-ok" id="btnSelfOk">我答对了</button>
+      <button class="btn ghost sg-bad" id="btnSelfBad">我答错了</button>
+    </div>
+    <div class="explain" id="qExplain" style="display:none"></div>
+  </div>
+
+  <div class="footbar">
+    <button class="btn ghost" id="btnPrev">上一题</button>
+    <button class="btn primary grow" id="btnMain">提交答案</button>
+  </div>
+</section>
+
+<!-- ============ 结果 ============ -->
+<section id="view-result" style="display:none">
+  <div class="card pad">
+    <div class="score">
+      <div class="num" id="rRate">0<small>%</small></div>
+      <div class="lbl">本次正确率</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="rTotal">0</b><span>题量</span></div>
+      <div class="stat"><b id="rRight" class="ok">0</b><span>答对</span></div>
+      <div class="stat"><b id="rWrong" class="bad">0</b><span>答错</span></div>
+    </div>
+    <p class="pathline" id="rTime"></p>
+    <div class="foot">
+      <button class="btn ghost" id="btnRedoWrong">练错题</button>
+      <button class="btn primary grow" id="btnHome">返回首页</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 错题本 / 收藏夹 ============ -->
+<section id="view-review" style="display:none">
+  <div class="settings-head">
+    <button class="ico-btn" id="btnReviewBack">←</button>
+    <h1 id="rvTitle">错题本</h1>
+    <span class="rvsub" id="rvSub"></span>
+  </div>
+
+  <div class="tabs" id="rvTabs">
+    <button class="on" data-tab="wrong" type="button">错题本<span class="rvnum" id="rvCntWrong">0</span></button>
+    <button data-tab="star" type="button">收藏夹<span class="rvnum" id="rvCntStar">0</span></button>
+  </div>
+
+  <div class="rvbar">
+    <input id="rvSearch" type="text" placeholder="搜索题干 / 选项 / 答案" autocomplete="off">
+    <button class="btn ghost sm" id="rvPractice" type="button">练习这些</button>
+  </div>
+  <div class="rvbar" style="margin-top:0">
+    <span class="muted small" id="rvHint" style="flex:1"></span>
+    <button class="btn ghost sm" id="rvClear" type="button">清空</button>
+  </div>
+
+  <div id="rvList"></div>
+</section>
+
+<!-- ============ 设置 ============ -->
+<section id="view-settings" style="display:none">
+  <div class="settings-head">
+    <button class="ico-btn" id="btnBackHome">←</button>
+    <h1>设置</h1>
+  </div>
+
+  <div class="tabs" id="setTabs">
+    <button class="on" data-pane="banks">题库管理</button>
+    <button data-pane="history">答题记录</button>
+    <button data-pane="about">关于</button>
+  </div>
+
+  <div class="pane" data-pane="banks">
+    <div class="card pad">
+      <h3 class="ptitle">已导入题库</h3>
+      <p class="muted small">题库保存在本机，卸载软件会被清除。删除后该题库的错题与收藏记录一并移除。</p>
+      <div id="manageList" class="mglist"></div>
+      <button class="btn ghost block sm" id="btnImport2" style="margin-top:14px">导入题库文件</button>
+      <div class="msg" id="msgBanks"></div>
+    </div>
+  </div>
+
+  <div class="pane" data-pane="history" style="display:none">
+    <div class="card pad">
+      <div class="histtop">
+        <h3 class="ptitle">答题记录</h3>
+        <button class="btn ghost sm" id="histClear" type="button">清空</button>
+      </div>
+      <p class="muted small" id="histHint">还没有答题记录</p>
+    </div>
+    <div id="histList"></div>
+  </div>
+
+  <div class="pane" data-pane="about" style="display:none">
+    <div class="card pad">
+      <h3 class="ptitle">关于</h3>
+      <p class="muted small" id="aboutLine">刷题库 · 安卓版</p>
+      <p class="muted small">离线答题软件，不内置任何题库，题目全部来自你导入的文件。</p>
+      <div class="foot" style="justify-content:flex-start;margin-top:14px">
+        <button class="btn ghost sm" id="btnFormat">题库格式</button>
+        <button class="btn ghost sm" id="btnClearRec">清除练习记录</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 题库格式说明 -->
+<div class="sheet" id="fmtSheet" style="display:none">
+  <div class="sheet-mask" id="fmtMask"></div>
+  <div class="sheet-body">
+    <div class="sheet-head">
+      <b>题库文件格式</b>
+      <button class="ico-btn" id="fmtClose">✕</button>
+    </div>
+    <pre id="fmtText"></pre>
+    <button class="btn primary block" id="fmtCopy">复制到剪贴板</button>
+  </div>
+</div>
+
+<input type="file" id="filePick" multiple accept="*/*" style="display:none">
+<script src="parse-core.js"></script>
+<script src="inflate.js"></script>
+<script src="parse-web.js"></script>
+<script src="bridge.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>刷题库</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand"><span class="logo">题</span><span>刷题库<span class="sub">离线 · 外部题库</span></span></div>
+    <div class="top-actions" id="topActions">
+      <button class="btn ghost sm" id="btnImport">导入题库</button>
+      <button class="btn ghost sm" id="btnFormat" title="把题库文件格式说明复制到剪贴板">题库格式</button>
+      <button class="btn ghost sm" id="btnSettings">设置</button>
+    </div>
+  </header>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ============ 首页 ============ -->
+  <section id="view-home">
+    <div id="emptyState" style="display:none">
+      <div class="card pad empty">
+        <div class="empty-ico">📂</div>
+        <h3>题库文件夹里还没有题库</h3>
+        <p class="muted">支持 <b>.docx</b> / <b>.txt</b> / <b>.md</b> / <b>.json</b>。可先点右上角「题库格式」复制格式说明，按格式写好文件后点「导入题库」。</p>
+        <div class="empty-actions">
+          <button class="btn primary" id="btnEmptyFormat">复制题库格式</button>
+          <button class="btn ghost" id="btnEmptyImport">导入文件</button>
+          <button class="btn ghost" id="btnEmptyFolder">打开题库文件夹</button>
+        </div>
+        <p class="pathline">当前路径：<span id="emptyPath"></span></p>
+      </div>
+    </div>
+
+    <div id="practiceSection">
+      <h2 class="sec">选择题库</h2>
+      <div id="bankList"></div>
+
+      <h2 class="sec">错题与收藏</h2>
+      <div class="rvrow">
+        <button class="rvcard" id="rvGoWrong" type="button">
+          <span class="rvico bad">✕</span>
+          <span class="rvtxt"><b>错题本</b><em id="rvHomeWrong">0 题 · 查看 / 编辑</em></span>
+        </button>
+        <button class="rvcard" id="rvGoStar" type="button">
+          <span class="rvico star-ico">★</span>
+          <span class="rvtxt"><b>收藏夹</b><em id="rvHomeStar">0 题 · 查看 / 编辑</em></span>
+        </button>
+      </div>
+
+      <h2 class="sec">练习方式</h2>
+      <div class="row" id="modeRow">
+        <button class="chip on" data-mode="order">顺序练习</button>
+        <button class="chip" data-mode="random">随机测试</button>
+        <button class="chip" data-mode="wrong">错题重做</button>
+        <button class="chip" data-mode="star">收藏重做</button>
+      </div>
+
+      <h2 class="sec">题型范围</h2>
+      <div class="row" id="secRow"></div>
+
+      <h2 class="sec">题量</h2>
+      <div class="row" id="countRow" style="align-items:center">
+        <button class="chip on" id="cntAll" type="button">全部</button>
+        <div class="numstep off" id="numStep" title="当前为「全部」；修改数字即切换为指定题量">
+          <button type="button" id="cntMinus" aria-label="减少题量">−</button>
+          <input id="cntInput" type="text" inputmode="numeric" autocomplete="off" value="10" aria-label="每次练习题量">
+          <button type="button" id="cntPlus" aria-label="增加题量">+</button>
+        </div>
+        <span class="cntunit">题</span>
+      </div>
+
+      <div style="margin-top:26px">
+        <button class="btn primary block" id="btnStart">开始练习</button>
+        <div id="startHint" class="hintline"></div>
+      </div>
+
+      <p class="shortcutline" id="shortcutLine"></p>
+    </div>
+  </section>
+
+  <!-- ============ 答题 ============ -->
+  <section id="view-quiz" style="display:none">
+    <div class="quizbar">
+      <span id="qIndex">1 / 1</span>
+      <span>·</span>
+      <span id="qTimer">00:00</span>
+      <div class="spacer"></div>
+      <span style="color:var(--ok)">正确 <b id="qRight">0</b></span>
+      <span style="color:var(--bad)">错误 <b id="qWrong">0</b></span>
+      <button class="ico-btn" id="btnQuit" title="退出">✕</button>
+    </div>
+    <div class="pbar"><i id="qProg"></i></div>
+
+    <div class="card pad">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+        <span class="qtype" id="qType">单选题</span>
+        <button class="star" id="btnStar" title="收藏本题">☆</button>
+      </div>
+      <div class="stem growth" id="qStem"></div>
+      <div class="opts" id="qOpts"></div>
+      <textarea class="answer" id="qInput" style="display:none" placeholder="在此写下你的答案（Enter 显示参考答案，Shift+Enter 换行）"></textarea>
+      <div class="inputhint" id="inputHint" style="display:none">Enter 提交 / 看答案 · Shift+Enter 换行</div>
+      <div id="qRefWrap" style="display:none"><div class="ref" id="qRef"></div></div>
+      <div class="selfgrade" id="qSelf" style="display:none">
+        <button class="btn ghost sg-ok" id="btnSelfOk">我答对了 <kbd>Enter</kbd></button>
+        <button class="btn ghost sg-bad" id="btnSelfBad">我答错了 <kbd>Backspace</kbd></button>
+      </div>
+      <div class="explain" id="qExplain" style="display:none"></div>
+
+      <div class="foot">
+        <button class="btn ghost" id="btnPrev">上一题</button>
+        <div class="spacer"></div>
+        <button class="btn primary" id="btnMain">提交答案</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 结果 ============ -->
+  <section id="view-result" style="display:none">
+    <div class="card pad">
+      <div class="score">
+        <div class="num" id="rRate">0<small>%</small></div>
+        <div class="lbl">本次正确率</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="rTotal">0</b><span>题量</span></div>
+        <div class="stat"><b id="rRight" style="color:var(--ok)">0</b><span>答对</span></div>
+        <div class="stat"><b id="rWrong" style="color:var(--bad)">0</b><span>答错</span></div>
+      </div>
+      <p class="pathline" id="rTime"></p>
+      <div class="foot" style="justify-content:center">
+        <button class="btn ghost" id="btnRedoWrong">练错题</button>
+        <button class="btn primary" id="btnHome">返回首页</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 错题本 / 收藏夹 ============ -->
+  <section id="view-review" style="display:none">
+    <div class="settings-head">
+      <button class="ico-btn" id="btnReviewBack" title="返回">←</button>
+      <h1 id="rvTitle">错题本</h1>
+      <span class="sub" id="rvSub"></span>
+    </div>
+
+    <div class="tabs" id="rvTabs">
+      <button class="on" data-tab="wrong" type="button">错题本<span class="rvnum" id="rvCntWrong">0</span></button>
+      <button data-tab="star" type="button">收藏夹<span class="rvnum" id="rvCntStar">0</span></button>
+    </div>
+
+    <div class="rvbar">
+      <input id="rvSearch" type="text" placeholder="搜索题干 / 选项 / 答案" spellcheck="false" autocomplete="off">
+      <button class="btn ghost sm" id="rvPractice" type="button">练习这些</button>
+      <button class="btn ghost sm" id="rvClear" type="button">清空</button>
+    </div>
+    <p class="muted small" id="rvHint"></p>
+    <div id="rvList"></div>
+  </section>
+
+  <!-- ============ 设置 ============ -->
+  <section id="view-settings" style="display:none">
+    <div class="settings-head">
+      <button class="ico-btn" id="btnBackHome" title="返回">←</button>
+      <h1>设置</h1>
+    </div>
+
+    <div class="tabs" id="setTabs">
+      <button class="on" data-pane="general">软件设置</button>
+      <button data-pane="history">答题记录</button>
+      <button data-pane="folder">目录设置</button>
+      <button data-pane="keys">快捷键设置</button>
+    </div>
+
+    <div class="pane" data-pane="general">
+      <div class="card pad">
+        <h3 class="ptitle">关闭按钮的行为</h3>
+        <p class="muted small">点击窗口右上角 × 时执行：</p>
+        <label class="radio"><input type="radio" name="closeAction" value="quit"><span><b>关闭软件</b><em>直接退出程序</em></span></label>
+        <label class="radio"><input type="radio" name="closeAction" value="tray"><span><b>隐藏到托盘</b><em>程序在系统托盘继续运行，双击托盘图标可重新打开</em></span></label>
+      </div>
+      <div class="card pad" style="margin-top:14px">
+        <h3 class="ptitle">关于</h3>
+        <p class="muted small" id="aboutLine">刷题库 · 离线答题软件</p>
+        <p class="muted small">题库文件保存在本地文件夹，软件不内置任何题库。</p>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="history" style="display:none">
+      <div class="card pad">
+        <div class="histtop">
+          <h3 class="ptitle">答题记录</h3>
+          <button class="btn ghost sm" id="histClear" type="button">清空全部</button>
+        </div>
+        <p class="muted small" id="histHint"></p>
+      </div>
+      <div id="histList" style="margin-top:12px"></div>
+    </div>
+
+    <div class="pane" data-pane="folder" style="display:none">
+      <div class="card pad">
+        <h3 class="ptitle">题库文件夹</h3>
+        <p class="muted small">软件启动时会扫描该文件夹下的 .docx / .txt / .md / .json，每个文件作为一个题库。路径框可直接输入或粘贴，回车或点空白处生效。</p>
+        <div class="pathrow">
+          <input id="bankDirInput" type="text" spellcheck="false" placeholder="例如 D:\复习\题库">
+          <button class="btn ghost sm" id="btnPickDir">选择文件夹</button>
+          <button class="btn ghost sm" id="btnOpenDir">打开题库文件夹</button>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn ghost sm" id="btnRescan">重新扫描</button>
+          <button class="btn ghost sm" id="btnImport2">导入题库文件</button>
+        </div>
+        <div class="msg" id="msgFolder"></div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="keys" style="display:none">
+      <div class="card pad">
+        <h3 class="ptitle">答题快捷键</h3>
+        <p class="muted small">点「更改」后按下新按键即可绑定；按 <kbd>ESC</kbd> 表示清空该绑定（ESC 不可被绑定）。</p>
+        <div id="keyTable" class="ktable"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn ghost sm" id="btnKeyReset">恢复默认</button>
+        </div>
+        <div class="msg" id="msgKeys"></div>
+      </div>
+      <div class="card pad" style="margin-top:14px">
+        <h3 class="ptitle">固定按键（不可修改）</h3>
+        <div class="krow"><span class="klabel">答题框内换行</span><span class="kkeys"><kbd>Shift</kbd> + <kbd>Enter</kbd></span></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>
